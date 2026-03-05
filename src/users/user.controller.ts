@@ -18,6 +18,7 @@ class UserController {
 
     public async getAll(req: Request, res: Response, next: NextFunction) {
         try {
+            console.log(req.user);
             const users: UserDocument[] = await userService.getAll();
             res.json(users);
             next();
