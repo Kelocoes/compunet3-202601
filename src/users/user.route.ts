@@ -1,14 +1,16 @@
 import express from "express";
 import { userController } from "./user.controller";
+import { userValidation } from "./validations/user.validation";
+import { transformMiddleware } from "../common/middlewares/transform.middleware";
 
 export const router = express.Router();
 
-router.get("/", userController.getAll);
+router.get("/", transformMiddleware, userController.getAll);
 
-router.get("/:id", userController.getOne);
+router.get("/:id", userValidation.id, userController.getOne);
 
-router.put("/:id", userController.update);
+router.put("/:id", userValidation.id, userController.update);
 
-router.post("/", userController.create);
+router.post("/", userValidation.create, userController.create);
 
-router.delete("/:id", userController.delete);
+router.delete("/:id", userValidation.id, userController.delete);

@@ -1,4 +1,4 @@
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 import { UserInput, UserInputUpdate } from "./dto/user.dto";
 import { userService } from "./user.service";
 import { UserDocument } from "./user.model";
@@ -16,10 +16,11 @@ class UserController {
         }
     }
 
-    public async getAll(req: Request, res: Response) {
+    public async getAll(req: Request, res: Response, next: NextFunction) {
         try {
             const users: UserDocument[] = await userService.getAll();
             res.json(users);
+            next();
         } catch (error) {
             res.status(500).json(error);
         }
