@@ -10,10 +10,11 @@ class UserService {
         if (userExists !== null) {
             throw new ReferenceError("User already exists");
         }
+        let hashedPassword: string | undefined;
         if (userInput.password) {
-            userInput.password = await bcrypt.hash(userInput.password, 10);
+            hashedPassword = await bcrypt.hash(userInput.password, 10);
         }
-        return UserModel.create(userInput);
+        return UserModel.create({ ...userInput, password: hashedPassword });
     }
 
     public findByEmail(email: string, password: boolean = false): Promise<UserDocument | null> {
