@@ -2,6 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
+import { RoleNotFoundException } from '@/common/exceptions/http/role-not-found-exception';
+import { UserNotFoundException } from '@/common/exceptions/http/user-not-found-exception';
+
 import { User } from '../entities/user.entity';
 import { RoleService } from '../role/role.service';
 
@@ -19,7 +22,7 @@ export class UserService {
     async create(createUserDto: CreateUserDto) {
         const role = await this.roleService.findByName(createUserDto.roleName);
         if (!role) {
-            throw new Error('Role not found');
+            throw new RoleNotFoundException(createUserDto.roleName);
         }
 
         const newUser = this.userRepository.create({
@@ -73,10 +76,9 @@ export class UserService {
 
     async remove(id: number) {
         const result = await this.userRepository.delete(id);
-        if (result.affected) {
-            return { id };
+        if (!result.affected || result.affected === 0) {
+            throw new UserNotFoundException(id);
         }
-        return null;
     }
 
     /**

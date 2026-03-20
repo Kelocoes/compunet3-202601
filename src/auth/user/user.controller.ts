@@ -1,35 +1,108 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+    Controller,
+    Get,
+    Post,
+    Body,
+    Patch,
+    Param,
+    Delete,
+    InternalServerErrorException,
+    Header,
+    Headers,
+    HttpCode,
+    HttpStatus,
+} from '@nestjs/common';
+
+import { PositiveIntPipe } from '@/common/pipes/positive-int.pipe';
 
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { GetUserParams } from './dto/get-user-params.dto';
 
 @Controller('users')
 export class UserController {
     constructor(private readonly userService: UserService) {}
 
     @Post()
-    create(@Body() createUserDto: CreateUserDto) {
-        return this.userService.create(createUserDto);
+    @HttpCode(HttpStatus.CREATED)
+    async create(@Body() createUserDto: CreateUserDto) {
+        try {
+            return await this.userService.create(createUserDto);
+        } catch (error) {
+            throw new InternalServerErrorException('Failed to create user', {
+                cause: error,
+                description: 'An error occurred while creating the user.',
+            });
+        }
     }
 
     @Get()
-    findAll() {
-        return this.userService.findAll();
+    @HttpCode(HttpStatus.OK)
+    async findAll() {
+        try {
+            return await this.userService.findAll();
+        } catch (error) {
+            throw new InternalServerErrorException('Failed to get users', {
+                cause: error,
+                description: 'An error occurred while fetching users.',
+            });
+        }
     }
 
     @Get(':id')
-    findOne(@Param('id') id: string) {
-        return this.userService.findOne(+id);
+    @HttpCode(HttpStatus.OK)
+    async findOne(@Param() param: GetUserParams) {
+        try {
+            console.info('Fetching user with ID:', param.id);
+            return await this.userService.findOne(param.id);
+        } catch (error) {
+            throw new InternalServerErrorException('Failed to get user', {
+                cause: error,
+                description: 'An error occurred while fetching the user.',
+            });
+        }
     }
 
     @Patch(':id')
-    update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
-        return this.userService.update(+id, updateUserDto);
+    @HttpCode(HttpStatus.OK)
+    async update(@Param() param: GetUserParams, @Body() updateUserDto: UpdateUserDto) {
+        try {
+            return await this.userService.update(param.id, updateUserDto);
+        } catch (error) {
+            throw new InternalServerErrorException('Failed to update user', {
+                cause: error,
+                description: 'An error occurred while updating the user.',
+            });
+        }
     }
 
     @Delete(':id')
-    remove(@Param('id') id: string) {
-        return this.userService.remove(+id);
+    @HttpCode(HttpStatus.NO_CONTENT)
+    async remove(@Param('id', PositiveIntPipe) id: number) {
+        try {
+            console.info('Deleting user with ID:', id, typeof id);
+            await this.userService.remove(id);
+        } catch (error) {
+            throw new InternalServerErrorException('Failed to delete user', {
+                cause: error,
+                description: 'An error occurred while deleting the user.',
+            });
+        }
+    }
+
+    @Get('test/info')
+    @HttpCode(HttpStatus.AMBIGUOUS)
+    @Header('Custom-Header', 'CustomHeaderValue')
+    test(@Headers('Content-Type') contentType: string) {
+        try {
+            console.info('Content-Type:', contentType);
+            return 'Test endpoint';
+        } catch (error) {
+            throw new InternalServerErrorException('Failed in test endpoint', {
+                cause: error,
+                description: 'An error occurred while executing test endpoint.',
+            });
+        }
     }
 }
