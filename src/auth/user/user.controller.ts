@@ -11,8 +11,10 @@ import {
     Headers,
     HttpCode,
     HttpStatus,
+//     UseInterceptors,
 } from '@nestjs/common';
 
+// import { CryptoInterceptor } from '@/common/interceptors/crypto.interceptor';
 import { PositiveIntPipe } from '@/common/pipes/positive-int.pipe';
 
 import { UserService } from './user.service';
@@ -21,6 +23,7 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { GetUserParams } from './dto/get-user-params.dto';
 
 @Controller('users')
+// @UseInterceptors(CryptoInterceptor)
 export class UserController {
     constructor(private readonly userService: UserService) {}
 
