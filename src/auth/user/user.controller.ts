@@ -46,7 +46,7 @@ export class UserController {
 
     @Get()
     @UseGuards(AuthGuard('jwt'), PermissionsGuard)
-    @Permissions('readd')
+    @Permissions('read')
     @HttpCode(HttpStatus.OK)
     async findAll() {
         try {

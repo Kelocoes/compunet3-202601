@@ -5,6 +5,8 @@ import type { StringValue } from 'ms';
 
 import { UserModule } from './user/user.module';
 import { RoleModule } from './role/role.module';
+import { PermissionModule } from './permission/permission.module';
+import { RolePermissionModule } from './role-permission/role-permission.module';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { JwtStrategy } from './strategies/jwt.strategy';
@@ -13,6 +15,8 @@ import { JwtStrategy } from './strategies/jwt.strategy';
     imports: [
         UserModule,
         RoleModule,
+        PermissionModule,
+        RolePermissionModule,
         JwtModule.registerAsync({
             inject: [ConfigService],
             useFactory: (config: ConfigService) => ({
